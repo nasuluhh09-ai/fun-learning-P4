@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuis Penutup & Timeline Rasulullah — Kenzo P4</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pink:#E8407A;--orange:#F47B20;--yellow:#F9C21A;
+    --green:#8DC63F;--blue:#29ABE2;--purple:#7B5EA7;
+    --bg:#FFF8F5;--bg2:#FFFFFF;--bg3:#FFF0EA;
+    --text:#1A1A2E;--text2:#6B6B80;--border:rgba(0,0,0,0.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);font-family:'Plus Jakarta Sans',sans-serif;color:var(--text);min-height:100vh;overflow-x:hidden;}
+  .screen{display:none;min-height:100vh;}
+  .screen.active{display:flex;flex-direction:column;}
+
+  /* TOPBAR */
+  .topbar{background:var(--bg2);border-bottom:1.5px solid var(--border);padding:13px 20px;
+    display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;
+    box-shadow:0 2px 8px rgba(0,0,0,.04);}
+  .topbar-brand{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+    background:linear-gradient(90deg,var(--pink),var(--orange),var(--yellow),var(--green),var(--blue),var(--purple));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .topbar-title{font-size:13px;font-weight:700;color:var(--text);}
+
+  /* INTRO */
+  #intro{align-items:center;justify-content:center;padding:40px 24px;text-align:center;
+    background:radial-gradient(circle at 20% 20%,rgba(249,194,26,.12) 0%,transparent 50%),
+    radial-gradient(circle at 80% 75%,rgba(41,171,226,.10) 0%,transparent 50%),var(--bg);}
+  .brand{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:24px;
+    background:linear-gradient(90deg,var(--pink),var(--orange),var(--yellow),var(--green),var(--blue),var(--purple));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .intro-trophy{font-size:72px;margin-bottom:20px;animation:floaty 3s ease-in-out infinite;}
+  @keyframes floaty{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+  h1{font-size:30px;font-weight:800;margin-bottom:10px;line-height:1.2;}
+  .intro-sub{font-size:14px;color:var(--text2);line-height:1.7;max-width:380px;margin:0 auto 28px;}
+  .recap-chips{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:32px;}
+  .chip{background:var(--bg2);border:1.5px solid var(--border);border-radius:20px;padding:7px 16px;
+    font-size:12px;font-weight:600;color:var(--text);}
+  .btn-primary{display:inline-flex;align-items:center;gap:8px;padding:16px 36px;border-radius:14px;border:none;
+    background:linear-gradient(135deg,var(--pink),var(--orange));color:#fff;
+    font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;font-weight:700;cursor:pointer;
+    box-shadow:0 8px 28px rgba(232,64,122,.30);transition:all .2s ease;}
+  .btn-primary:hover{transform:translateY(-2px);}
+
+  /* ══ TILAWATI SCREEN ══ */
+  #tilawati{background:var(--bg);}
+  .section-body{max-width:700px;margin:0 auto;width:100%;padding:24px 20px 60px;}
+  .section-heading{margin-bottom:20px;}
+  .section-heading h2{font-size:20px;font-weight:800;margin-bottom:4px;}
+  .section-heading p{font-size:13px;color:var(--text2);line-height:1.6;}
+
+  .tl-rows{display:flex;flex-direction:column;gap:10px;margin-bottom:28px;}
+  .tl-row{background:var(--bg2);border:1.5px solid var(--border);border-radius:14px;
+    padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:14px;
+    transition:all .2s;box-shadow:0 2px 6px rgba(0,0,0,.04);}
+  .tl-row.state-lancar{border-color:rgba(141,198,63,.5);background:rgba(141,198,63,.06);}
+  .tl-row.state-tidak{border-color:rgba(232,64,122,.5);background:rgba(232,64,122,.06);}
+  .tl-arabic{font-family:'Amiri',serif;font-size:26px;direction:rtl;text-align:right;
+    line-height:1.8;color:var(--text);flex:1;}
+  .tl-btns{display:flex;gap:8px;flex-shrink:0;}
+  .btn-tl{padding:7px 14px;border-radius:9px;border:1.5px solid var(--border);
+    background:transparent;font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;
+    font-weight:700;cursor:pointer;transition:all .15s;color:var(--text2);white-space:nowrap;}
+  .btn-tl-lancar:hover,.tl-row.state-lancar .btn-tl-lancar{
+    background:rgba(141,198,63,.15);border-color:var(--green);color:var(--green);}
+  .btn-tl-tidak:hover,.tl-row.state-tidak .btn-tl-tidak{
+    background:rgba(232,64,122,.15);border-color:var(--pink);color:var(--pink);}
+
+  .tl-summary{background:var(--bg2);border:1.5px solid var(--border);border-radius:16px;
+    padding:20px;margin-bottom:20px;box-shadow:0 2px 8px rgba(0,0,0,.04);}
+  .tl-summary-title{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;
+    letter-spacing:.08em;margin-bottom:14px;}
+  .tl-summary-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+  .tl-stat{border-radius:10px;padding:14px;text-align:center;}
+  .tl-stat-num{font-size:26px;font-weight:800;line-height:1;margin-bottom:3px;}
+  .tl-stat-lbl{font-size:11px;font-weight:500;}
+  .tl-stat-l{background:rgba(141,198,63,.10);}
+  .tl-stat-l .tl-stat-num,.tl-stat-l .tl-stat-lbl{color:var(--green);}
+  .tl-stat-t{background:rgba(232,64,122,.10);}
+  .tl-stat-t .tl-stat-num,.tl-stat-t .tl-stat-lbl{color:var(--pink);}
+  .notes-label{font-size:12px;font-weight:700;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.08em;}
+  textarea{width:100%;background:var(--bg3);border:1.5px solid var(--border);border-radius:10px;
+    padding:11px 13px;color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;
+    font-size:13px;line-height:1.6;resize:vertical;min-height:70px;outline:none;transition:border-color .2s;}
+  textarea:focus{border-color:var(--blue);}
+  textarea::placeholder{color:var(--text2);opacity:.5;}
+
+  .btn-next-section{width:100%;padding:14px;border-radius:13px;border:none;
+    background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;
+    font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:700;
+    cursor:pointer;box-shadow:0 4px 16px rgba(41,171,226,.25);transition:all .2s;margin-top:4px;}
+  .btn-next-section:hover{transform:translateY(-1px);}
+
+  /* ══ HAFALAN QUIZ SCREEN ══ */
+  #hafalan{background:var(--bg);}
+  .prog-wrap{padding:10px 20px;background:var(--bg2);border-bottom:1.5px solid var(--border);}
+  .prog-track{height:5px;background:rgba(0,0,0,.06);border-radius:3px;overflow:hidden;}
+  .prog-fill{height:100%;border-radius:3px;
+    background:linear-gradient(90deg,var(--pink),var(--orange),var(--yellow),var(--green),var(--blue));
+    transition:width .5s cubic-bezier(.4,0,.2,1);}
+  .score-chip{background:linear-gradient(135deg,var(--yellow),var(--orange));color:#fff;
+    font-size:13px;font-weight:700;padding:5px 14px;border-radius:20px;
+    box-shadow:0 2px 8px rgba(249,194,26,.30);}
+  .q-ctr{font-size:12px;color:var(--text2);font-weight:600;}
+
+  .game-body{flex:1;max-width:700px;margin:0 auto;width:100%;padding:24px 20px 60px;}
+  .cat-badge{display:inline-flex;align-items:center;gap:6px;background:var(--bg2);
+    border:1.5px solid var(--border);border-radius:20px;padding:5px 14px;
+    font-size:12px;font-weight:600;color:var(--text2);margin-bottom:14px;
+    box-shadow:0 2px 6px rgba(0,0,0,.04);}
+  .cat-dot{width:8px;height:8px;border-radius:50%;}
+  .q-card{background:var(--bg2);border:1.5px solid var(--border);border-radius:20px;
+    padding:24px;box-shadow:0 4px 16px rgba(0,0,0,.06);margin-bottom:16px;
+    animation:slideIn .35s cubic-bezier(.4,0,.2,1);}
+  @keyframes slideIn{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+  .q-label{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;
+    letter-spacing:.1em;margin-bottom:14px;display:flex;align-items:center;gap:6px;}
+  .q-label::before{content:'';display:block;width:3px;height:14px;border-radius:2px;
+    background:linear-gradient(180deg,var(--blue),var(--purple));}
+  .q-arabic{font-family:'Amiri',serif;font-size:34px;direction:rtl;text-align:right;
+    line-height:2;color:var(--text);background:var(--bg3);border-radius:12px;
+    padding:16px 20px;margin-bottom:8px;}
+  .q-note{font-size:12px;color:var(--text2);text-align:center;font-style:italic;}
+  .options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;}
+  .opt{background:var(--bg2);border:2px solid var(--border);border-radius:14px;
+    padding:16px 12px;cursor:pointer;transition:all .18s ease;
+    font-family:'Amiri',serif;font-size:22px;direction:rtl;text-align:right;
+    line-height:1.8;color:var(--text);box-shadow:0 2px 6px rgba(0,0,0,.04);}
+  .opt:hover:not(:disabled){border-color:var(--blue);background:rgba(41,171,226,.05);transform:translateY(-1px);}
+  .opt.correct{border-color:var(--green)!important;background:rgba(141,198,63,.10)!important;animation:popGreen .35s ease;}
+  .opt.wrong{border-color:var(--pink)!important;background:rgba(232,64,122,.08)!important;animation:shake .35s ease;}
+  .opt.reveal{border-color:var(--green)!important;background:rgba(141,198,63,.06)!important;}
+  .opt:disabled{cursor:not-allowed;}
+  @keyframes popGreen{0%,100%{transform:scale(1);}50%{transform:scale(1.03);}}
+  @keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-6px);}75%{transform:translateX(6px);}}
+  .fb-box{border-radius:14px;padding:13px 17px;font-size:13px;line-height:1.6;
+    font-weight:500;display:none;animation:fadeUp .25s ease;margin-top:12px;}
+  .fb-box.show{display:block;}
+  .fb-ok{background:rgba(141,198,63,.12);border:1.5px solid rgba(141,198,63,.4);color:#3B6D11;}
+  .fb-err{background:rgba(232,64,122,.08);border:1.5px solid rgba(232,64,122,.3);color:#A0284A;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+  .btn-next{width:100%;padding:14px;border-radius:13px;border:none;
+    background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;
+    font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:700;
+    cursor:pointer;display:none;transition:all .2s ease;
+    box-shadow:0 4px 16px rgba(41,171,226,.25);margin-top:12px;}
+  .btn-next.show{display:block;animation:fadeUp .25s ease;}
+  .btn-next:hover{transform:translateY(-1px);}
+
+  /* ══ TIMELINE ══ */
+  #timeline{background:linear-gradient(160deg,#0E1421 0%,#1A0E2E 100%);}
+  .tl-topbar{background:rgba(255,255,255,.05);border-bottom:1px solid rgba(255,255,255,.08);
+    padding:14px 20px;display:flex;align-items:center;justify-content:space-between;}
+  .tl-brand{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+    background:linear-gradient(90deg,#F9C21A,#F47B20);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .tl-top-title{font-size:13px;font-weight:700;color:#fff;}
+  .tl-body{max-width:720px;margin:0 auto;width:100%;padding:32px 20px 80px;}
+  .tl-heading{text-align:center;margin-bottom:36px;}
+  .tl-heading h2{font-size:24px;font-weight:800;color:#fff;margin-bottom:8px;}
+  .tl-heading p{font-size:13px;color:rgba(255,255,255,.5);line-height:1.6;}
+  .tl-line{position:relative;padding-left:40px;}
+  .tl-line::before{content:'';position:absolute;left:14px;top:0;bottom:0;width:2px;
+    background:linear-gradient(180deg,#F9C21A,#F47B20,#E8407A,#7B5EA7,#29ABE2,#8DC63F);}
+  .tl-item{position:relative;margin-bottom:28px;animation:fadeUp .5s ease both;}
+  .tl-dot{position:absolute;left:-34px;top:6px;width:16px;height:16px;border-radius:50%;
+    border:3px solid #0E1421;z-index:1;}
+  .tl-age{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;}
+  .tl-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);border-radius:14px;padding:16px 18px;}
+  .tl-event{font-size:15px;font-weight:700;color:#fff;margin-bottom:6px;}
+  .tl-desc{font-size:13px;color:rgba(255,255,255,.65);line-height:1.7;margin-bottom:10px;}
+  .tl-dalil{background:rgba(255,255,255,.05);border-left:3px solid var(--yellow);
+    border-radius:0 8px 8px 0;padding:10px 14px;font-size:12px;color:rgba(255,255,255,.75);line-height:1.7;font-style:italic;}
+  .tl-dalil b{color:var(--yellow);font-style:normal;}
+  .tl-why{background:rgba(249,194,26,.08);border:1.5px solid rgba(249,194,26,.25);
+    border-radius:16px;padding:20px 22px;margin-top:36px;}
+  .tl-why-title{font-size:14px;font-weight:800;color:var(--yellow);margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+  .tl-why-text{font-size:13px;color:rgba(255,255,255,.75);line-height:1.8;}
+  .tl-why-text li{margin-bottom:8px;padding-left:4px;list-style:none;}
+  .btn-finish{display:block;width:100%;margin-top:32px;padding:15px;border-radius:14px;border:none;
+    background:linear-gradient(135deg,var(--yellow),var(--orange));color:#1A1A2E;
+    font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;font-weight:800;
+    cursor:pointer;box-shadow:0 8px 28px rgba(249,194,26,.30);transition:all .2s;}
+  .btn-finish:hover{transform:translateY(-2px);}
+
+  /* ══ RESULT ══ */
+  #result{align-items:center;justify-content:center;padding:40px 24px;text-align:center;
+    background:radial-gradient(circle at 30% 30%,rgba(141,198,63,.10) 0%,transparent 45%),
+    radial-gradient(circle at 75% 75%,rgba(41,171,226,.10) 0%,transparent 45%),var(--bg);}
+  .res-icon{font-size:64px;margin-bottom:12px;animation:floaty 3s ease-in-out infinite;}
+  .res-title{font-size:28px;font-weight:800;margin-bottom:8px;}
+  .res-sub{font-size:14px;color:var(--text2);max-width:400px;margin:0 auto 24px;line-height:1.7;}
+  .badge-box{background:linear-gradient(135deg,var(--yellow),var(--orange));border-radius:20px;
+    padding:20px 28px;margin-bottom:28px;display:inline-block;
+    box-shadow:0 8px 24px rgba(249,194,26,.30);animation:pop .5s cubic-bezier(.4,0,.2,1);}
+  @keyframes pop{0%{transform:scale(.5);opacity:0;}80%{transform:scale(1.05);}100%{transform:scale(1);opacity:1;}}
+  .badge-icon{font-size:36px;margin-bottom:6px;}
+  .badge-name{font-size:14px;font-weight:800;color:#fff;}
+  .badge-desc{font-size:11px;color:rgba(255,255,255,.85);margin-top:2px;}
+  .res-stats{display:flex;gap:12px;justify-content:center;margin-bottom:28px;flex-wrap:wrap;}
+  .res-stat{background:var(--bg2);border:1.5px solid var(--border);border-radius:14px;
+    padding:16px 20px;text-align:center;min-width:90px;}
+  .res-num{font-size:26px;font-weight:800;}
+  .res-lbl{font-size:11px;color:var(--text2);margin-top:3px;}
+  .btn-replay{display:inline-flex;align-items:center;gap:8px;padding:14px 32px;
+    border-radius:14px;border:none;background:linear-gradient(135deg,var(--pink),var(--orange));
+    color:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:700;
+    cursor:pointer;box-shadow:0 8px 24px rgba(232,64,122,.25);transition:all .2s;}
+  .btn-replay:hover{transform:translateY(-2px);}
+
+  @media(max-width:480px){
+    h1,.res-title{font-size:24px;}
+    .options{grid-template-columns:1fr;}
+    .q-arabic{font-size:26px;}
+    .opt{font-size:19px;}
+    .tl-arabic{font-size:20px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- INTRO -->
+<div id="intro" class="screen active">
+  <div class="brand">Batas.study · Pertemuan 4</div>
+  <div class="intro-trophy">🏆</div>
+  <h1>Kuis Penutup!</h1>
+  <p class="intro-sub">Perjalanan 4 pertemuan hampir selesai! Yuk buktikan seberapa kuat hafalan dan bacaan Kenzo hari ini 💪</p>
+  <div class="recap-chips">
+    <div class="chip">📖 P1 — Placement Test</div>
+    <div class="chip">🔗 P2 — Sambung Ayat</div>
+    <div class="chip">🌞 P3 — Peta Cahaya</div>
+    <div class="chip">🏆 P4 — Kuis Penutup</div>
+  </div>
+  <button class="btn-primary" onclick="showScreen('tilawati')">Mulai Kuis →</button>
+</div>
+
+<!-- TILAWATI -->
+<div id="tilawati" class="screen">
+  <div class="topbar">
+    <div class="topbar-brand">Batas.study</div>
+    <div class="topbar-title">📖 Sesi 1 — Tilawati</div>
+  </div>
+  <div class="section-body">
+    <div class="section-heading">
+      <h2>Tilawati — Jilid 2 Hal. 44</h2>
+      <p>Kenzo membaca setiap baris. Guru menandai lancar atau tidak lancar.</p>
+    </div>
+    <div class="tl-rows" id="tilawatiRows"></div>
+    <div class="tl-summary">
+      <div class="tl-summary-title">Hasil Bacaan</div>
+      <div class="tl-summary-stats">
+        <div class="tl-stat tl-stat-l">
+          <div class="tl-stat-num" id="cntLancar">0</div>
+          <div class="tl-stat-lbl">Lancar</div>
+        </div>
+        <div class="tl-stat tl-stat-t">
+          <div class="tl-stat-num" id="cntTidak">0</div>
+          <div class="tl-stat-lbl">Tidak Lancar</div>
+        </div>
+      </div>
+      <div class="notes-label">Catatan Guru</div>
+      <textarea id="guruNotes" placeholder="Tulis catatan khusus tentang bacaan Kenzo di sini..."></textarea>
+    </div>
+    <button class="btn-next-section" onclick="showScreen('hafalan')">Lanjut ke Hafalan Surat →</button>
+  </div>
+</div>
+
+<!-- HAFALAN QUIZ -->
+<div id="hafalan" class="screen">
+  <div class="topbar">
+    <div class="topbar-brand">Batas.study</div>
+    <div class="topbar-right" style="display:flex;align-items:center;gap:10px;">
+      <div class="score-chip">⭐ <span id="scoreEl">0</span> poin</div>
+      <div class="q-ctr"><span id="qnumEl">1</span>/<span id="qtotalEl">8</span></div>
+    </div>
+  </div>
+  <div class="prog-wrap"><div class="prog-track"><div class="prog-fill" id="progFill" style="width:0%"></div></div></div>
+  <div class="game-body" id="gameBody"></div>
+</div>
+
+<!-- TIMELINE -->
+<div id="timeline" class="screen">
+  <div class="tl-topbar">
+    <div class="tl-brand">Batas.study · Pertemuan 4</div>
+    <div class="tl-top-title">Timeline Rasulullah ﷺ</div>
+  </div>
+  <div class="tl-body">
+    <div class="tl-heading">
+      <h2>Perjalanan Hidup Rasulullah ﷺ</h2>
+      <p>Dari kandungan hingga remaja — jejak cahaya yang mengubah dunia</p>
+    </div>
+    <div class="tl-line">
+      <div class="tl-item" style="animation-delay:.1s">
+        <div class="tl-dot" style="background:var(--yellow)"></div>
+        <div class="tl-age" style="color:var(--yellow)">Sebelum Lahir</div>
+        <div class="tl-card">
+          <div class="tl-event">Ayah Rasulullah Wafat</div>
+          <div class="tl-desc">Abdullah bin Abdul Muthalib, ayah Rasulullah ﷺ, wafat sebelum beliau dilahirkan — saat masih dalam kandungan ibundanya, Siti Aminah.</div>
+          <div class="tl-dalil"><b>Dalil:</b> "Abdullah wafat dan meninggalkan Aminah dalam keadaan mengandung Nabi ﷺ." — (Ibnu Hisyam, As-Sirah An-Nabawiyah)</div>
+        </div>
+      </div>
+      <div class="tl-item" style="animation-delay:.2s">
+        <div class="tl-dot" style="background:var(--orange)"></div>
+        <div class="tl-age" style="color:var(--orange)">12 Rabiul Awwal (570 M)</div>
+        <div class="tl-card">
+          <div class="tl-event">Kelahiran Rasulullah ﷺ</div>
+          <div class="tl-desc">Muhammad ﷺ lahir di Makkah pada Tahun Gajah — tahun ketika pasukan Abrahah gagal menghancurkan Ka'bah.</div>
+          <div class="tl-dalil"><b>Hadits:</b> "Aku adalah doa Ibrahim, kabar gembira Isa, dan mimpi ibuku ketika mengandungku, bahwa keluar dari dirinya sebuah cahaya yang menerangi istana-istana Syam." — (HR. Ahmad, Hakim)</div>
+        </div>
+      </div>
+      <div class="tl-item" style="animation-delay:.3s">
+        <div class="tl-dot" style="background:var(--pink)"></div>
+        <div class="tl-age" style="color:var(--pink)">0 — 2 Tahun</div>
+        <div class="tl-card">
+          <div class="tl-event">Disusui Halimah As-Sa'diyah</div>
+          <div class="tl-desc">Rasulullah ﷺ diserahkan kepada Halimah As-Sa'diyah dari Bani Sa'd untuk disusui di pedalaman. Sejak beliau hadir, keberkahan berlimpah pada keluarga Halimah.</div>
+          <div class="tl-dalil"><b>Atsar:</b> "Sejak kami membawa Muhammad, unta kami yang kurus menjadi gemuk dan penuh susu, padahal sebelumnya tidak ada setetes pun." — (Halimah, dalam Ibnu Hisyam)</div>
+        </div>
+      </div>
+      <div class="tl-item" style="animation-delay:.4s">
+        <div class="tl-dot" style="background:var(--purple)"></div>
+        <div class="tl-age" style="color:var(--purple)">± 4–5 Tahun</div>
+        <div class="tl-card">
+          <div class="tl-event">Peristiwa Pembelahan Dada (Syaqqus Shadr)</div>
+          <div class="tl-desc">Malaikat Jibril datang, membelah dada Rasulullah ﷺ, membersihkan hati beliau dari bagian setan, lalu mengembalikannya. Setelah peristiwa ini, Halimah mengembalikan beliau kepada Siti Aminah.</div>
+          <div class="tl-dalil"><b>Hadits:</b> "Jibril datang kepadaku saat aku bermain bersama anak-anak, lalu membaringkanku, membelah dadaku, mengeluarkan hatiku, dan mengeluarkan segumpal darah darinya, lalu berkata: ini adalah bagian setan darimu." — (HR. Muslim)</div>
+        </div>
+      </div>
+      <div class="tl-item" style="animation-delay:.5s">
+        <div class="tl-dot" style="background:var(--blue)"></div>
+        <div class="tl-age" style="color:var(--blue)">6 Tahun</div>
+        <div class="tl-card">
+          <div class="tl-event">Ibunda Aminah Wafat</div>
+          <div class="tl-desc">Siti Aminah mengajak Rasulullah ﷺ mengunjungi makam ayahnya di Madinah. Dalam perjalanan pulang, beliau jatuh sakit dan wafat di Abwa. Rasulullah ﷺ kini yatim piatu.</div>
+          <div class="tl-dalil"><b>Hadits:</b> "Aku meminta izin kepada Tuhanku untuk memohonkan ampun bagi ibuku, namun tidak diizinkan. Lalu aku meminta izin untuk menziarahi kuburannya, dan itu diizinkan." — (HR. Muslim)</div>
+        </div>
+      </div>
+      <div class="tl-item" style="animation-delay:.6s">
+        <div class="tl-dot" style="background:var(--green)"></div>
+        <div class="tl-age" style="color:var(--green)">6 — 8 Tahun</div>
+        <div class="tl-card">
+          <div class="tl-event">Di Bawah Asuhan Kakek — Abdul Muthalib</div>
+          <div class="tl-desc">Setelah Aminah wafat, Rasulullah ﷺ diasuh oleh kakeknya, Abdul Muthalib, pemimpin Quraisy yang sangat disegani. Beliau sangat menyayangi cucunya melebihi anak-anaknya sendiri.</div>
+          <div class="tl-dalil"><b>Atsar:</b> "Abdul Muthalib selalu mendudukkan Muhammad di tempat duduk khususnya dan mengistimewakan beliau di antara anak-anaknya." — (Ibnu Hisyam)</div>
+        </div>
+      </div>
+      <div class="tl-item" style="animation-delay:.7s">
+        <div class="tl-dot" style="background:var(--yellow)"></div>
+        <div class="tl-age" style="color:var(--yellow)">8 Tahun</div>
+        <div class="tl-card">
+          <div class="tl-event">Kakek Abdul Muthalib Wafat</div>
+          <div class="tl-desc">Abdul Muthalib wafat dan pengasuhan Rasulullah ﷺ diserahkan kepada pamannya, Abu Thalib, yang meskipun tidak masuk Islam, selalu melindungi keponakannya.</div>
+          <div class="tl-dalil"><b>Atsar:</b> Abdul Muthalib berpesan kepada Abu Thalib: "Jagalah Muhammad, karena aku melihat masa depan yang besar padanya." — (Ibnu Hisyam)</div>
+        </div>
+      </div>
+      <div class="tl-item" style="animation-delay:.8s">
+        <div class="tl-dot" style="background:var(--orange)"></div>
+        <div class="tl-age" style="color:var(--orange)">± 9 Tahun</div>
+        <div class="tl-card">
+          <div class="tl-event">Perjalanan ke Syam Bersama Abu Thalib</div>
+          <div class="tl-desc">Rasulullah ﷺ ikut berdagang ke Syam bersama pamannya. Pendeta Nasrani bernama Buhaira melihat tanda-tanda kenabian dan meminta Abu Thalib menjaga keponakannya.</div>
+          <div class="tl-dalil"><b>Atsar:</b> "Kembalilah bersamanya dan jagalah dia dari orang-orang Yahudi. Demi Allah, jika mereka melihatnya dan mengetahui apa yang aku ketahui, mereka pasti akan mencelakakannya." — (Buhaira, dalam Ibnu Hisyam)</div>
+        </div>
+      </div>
+      <div class="tl-item" style="animation-delay:.9s">
+        <div class="tl-dot" style="background:var(--pink)"></div>
+        <div class="tl-age" style="color:var(--pink)">± 12–17 Tahun</div>
+        <div class="tl-card">
+          <div class="tl-event">Menggembalakan Kambing & Mendapat Julukan Al-Amin</div>
+          <div class="tl-desc">Rasulullah ﷺ menggembalakan kambing penduduk Makkah. Beliau dikenal sangat jujur, amanah, dan rendah hati — mendapat julukan Al-Amin (yang terpercaya).</div>
+          <div class="tl-dalil"><b>Hadits:</b> "Tidaklah Allah mengutus seorang Nabi melainkan ia pernah menggembalakan kambing." Sahabat bertanya: "Termasuk engkau?" Beliau menjawab: "Ya, aku pernah menggembalakan kambing milik penduduk Makkah." — (HR. Bukhari)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-why">
+      <div class="tl-why-title">💡 Mengapa Kita Perlu Mempelajari Masa Kecil Rasulullah ﷺ?</div>
+      <div class="tl-why-text">
+        <ul>
+          <li>🌟 <b>Beliau adalah teladan terbaik (uswatun hasanah)</b> — Allah berfirman dalam QS. Al-Ahzab: 21 bahwa pada diri Rasulullah terdapat suri teladan yang baik bagi siapa yang mengharap rahmat Allah.</li>
+          <li>💪 <b>Masa kecilnya penuh ujian</b> — yatim piatu sejak kecil, namun tumbuh menjadi manusia paling mulia. Kesulitan tidak menghalangi kemuliaan jika kita tetap bertaqwa.</li>
+          <li>📖 <b>Mengenal Rasulullah adalah bagian dari iman</b> — kita tidak bisa mencintai seseorang yang tidak kita kenal.</li>
+          <li>✨ <b>Akhlak beliau adalah Al-Qur'an yang berjalan</b> — Aisyah r.a. berkata: "Akhlak Rasulullah adalah Al-Qur'an." Mengenal kehidupan beliau berarti belajar Al-Qur'an dalam kehidupan nyata.</li>
+        </ul>
+      </div>
+    </div>
+    <button class="btn-finish" onclick="showResult()">Selesai — Lihat Hasil Kuis 🎉</button>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="result" class="screen">
+  <div class="res-icon" id="resIcon"></div>
+  <h1 class="res-title" id="resTitle"></h1>
+  <p class="res-sub" id="resSub"></p>
+  <div class="badge-box">
+    <div class="badge-icon" id="badgeIcon"></div>
+    <div class="badge-name" id="badgeName"></div>
+    <div class="badge-desc" id="badgeDesc"></div>
+  </div>
+  <div class="res-stats">
+    <div class="res-stat"><div class="res-num" id="rCorrect" style="color:var(--green)">0</div><div class="res-lbl">Benar</div></div>
+    <div class="res-stat"><div class="res-num" id="rWrong" style="color:var(--pink)">0</div><div class="res-lbl">Salah</div></div>
+    <div class="res-stat"><div class="res-num" id="rScore" style="color:var(--blue)">0</div><div class="res-lbl">Poin</div></div>
+  </div>
+  <button class="btn-replay" onclick="restart()">🔄 Main Lagi</button>
+</div>
+
+<script>
+// ── TILAWATI ROWS ──
+const tilawatiRows = [
+  'وَهِيَ خَاوِيَةٌ — يَقُومُ مِن مَّقَامِهَا',
+  'لَهُ وَلَدٌ — خَالِدِينَ فِيهَا',
+  'وَهِيَ ظَالِمَةٌ — عَلَى عُرُوشِهَا',
+  'مَا كَادَ يَزِيغُ قُلُوبُ فَرِيقٍ',
+  'وَطُبِعَ عَلَى قُلُوبِهِمْ',
+  'فَأَخَرُنِ يَقُومُ مِن مَّقَامِهَا',
+  'سَنُعِيدُهَا سِيرَتَهَا الْأُولَى',
+];
+
+const tlStates = {};
+
+function renderTilawati(){
+  const cont = document.getElementById('tilawatiRows');
+  cont.innerHTML = '';
+  tilawatiRows.forEach((row, i) => {
+    const div = document.createElement('div');
+    div.className = 'tl-row';
+    div.id = 'tlrow-' + i;
+    div.innerHTML = `
+      <div class="tl-arabic">${row}</div>
+      <div class="tl-btns">
+        <button class="btn-tl btn-tl-lancar" onclick="setTL(${i},'lancar')">✓ Lancar</button>
+        <button class="btn-tl btn-tl-tidak" onclick="setTL(${i},'tidak')">✗ Tidak</button>
+      </div>
+    `;
+    cont.appendChild(div);
+  });
+}
+
+function setTL(i, state){
+  tlStates[i] = state;
+  const row = document.getElementById('tlrow-' + i);
+  row.classList.remove('state-lancar','state-tidak');
+  row.classList.add('state-' + state);
+  updateTLSummary();
+}
+
+function updateTLSummary(){
+  const vals = Object.values(tlStates);
+  document.getElementById('cntLancar').textContent = vals.filter(v=>v==='lancar').length;
+  document.getElementById('cntTidak').textContent = vals.filter(v=>v==='tidak').length;
+}
+
+// ── HAFALAN QUIZ ──
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+
+const hafalanQ = [
+  { arabic:'وَمِن شَرِّ حَاسِدٍ', opts:['إِذَا حَسَدَ','إِذَا وَقَبَ','إِذَا طَلَعَ','إِذَا جَاءَ'], ans:0, surat:'Al-Falaq' },
+  { arabic:'الَّذِي يُوَسْوِسُ فِي', opts:['صُدُورِ النَّاسِ','قُلُوبِ النَّاسِ','أَذْهَانِ النَّاسِ','أَعْيُنِ النَّاسِ'], ans:0, surat:'An-Nas' },
+  { arabic:'وَلَمْ يَكُن لَّهُ', opts:['كُفُوًا أَحَدٌ','وَلَدٌ أَحَدٌ','شَرِيكٌ أَحَدٌ','نَظِيرٌ أَحَدٌ'], ans:0, surat:'Al-Ikhlas' },
+  { arabic:'فَصَلِّ لِرَبِّكَ', opts:['وَانْحَرْ','وَاشْكُرْ','وَاسْجُدْ','وَادْعُ'], ans:0, surat:'Al-Kautsar' },
+  { arabic:'سَيَصْلَىٰ نَارًا', opts:['ذَاتَ لَهَبٍ','ذَاتَ حَرٍّ','ذَاتَ عَذَابٍ','ذَاتَ دُخَانٍ'], ans:0, surat:'Al-Masad' },
+  { arabic:'وَرَأَيْتَ النَّاسَ يَدْخُلُونَ', opts:['فِي دِينِ اللَّهِ أَفْوَاجًا','فِي رَحْمَةِ اللَّهِ أَفْوَاجًا','فِي جَنَّةِ اللَّهِ أَفْوَاجًا','فِي نِعْمَةِ اللَّهِ أَفْوَاجًا'], ans:0, surat:'An-Nashr' },
+  { arabic:'لَا أَعْبُدُ مَا', opts:['تَعْبُدُونَ','تَذْكُرُونَ','تَقُولُونَ','تَفْعَلُونَ'], ans:0, surat:'Al-Kafirun' },
+  { arabic:'فَذَٰلِكَ الَّذِي يَدُعُّ', opts:['الْيَتِيمَ','الْمِسْكِينَ','الْمُصَلِّينَ','السَّائِلَ'], ans:0, surat:'Al-Maun' },
+];
+
+const questions = shuffle(hafalanQ);
+const TOTAL = questions.length;
+let idx=0, score=0, correct=0, wrong=0, answered=false;
+
+function initHafalan(){
+  idx=0;score=0;correct=0;wrong=0;answered=false;
+  document.getElementById('qtotalEl').textContent=TOTAL;
+  renderQ();
+}
+
+function updateTopbarQ(){
+  document.getElementById('scoreEl').textContent=score;
+  document.getElementById('qnumEl').textContent=Math.min(idx+1,TOTAL);
+  document.getElementById('progFill').style.width=((idx/TOTAL)*100)+'%';
+}
+
+function renderQ(){
+  if(idx>=TOTAL){showScreen('timeline');return;}
+  answered=false;
+  const q=questions[idx];
+  updateTopbarQ();
+  const body=document.getElementById('gameBody');
+
+  const shuffledOpts=shuffle(q.opts.map((o,i)=>({text:o,isAns:i===q.ans})));
+  const optHtml=shuffledOpts.map(o=>`<button class="opt" onclick="selectAns(this,'${o.isAns}',this.parentNode)">${o.text}</button>`).join('');
+
+  body.innerHTML=`
+    <div class="cat-badge"><div class="cat-dot" style="background:var(--blue)"></div>📝 Hafalan Surat · ${q.surat}</div>
+    <div class="q-card">
+      <div class="q-label">Sambung ayat berikut...</div>
+      <div class="q-arabic">${q.arabic} ...</div>
+      <div class="q-note">Pilih lanjutan yang benar 👇</div>
+    </div>
+    <div class="options" id="opts">${optHtml}</div>
+    <div class="fb-box" id="fb"></div>
+    <button class="btn-next" id="btnNext" onclick="nextQ()">Lanjut →</button>
+  `;
+}
+
+function selectAns(btn, isAnsStr, container){
+  if(answered)return;
+  answered=true;
+  const isAns=isAnsStr==='true';
+  const allBtns=container.querySelectorAll('.opt');
+  const fb=document.getElementById('fb');
+  if(isAns){
+    btn.classList.add('correct');
+    score+=10;correct++;
+    document.getElementById('scoreEl').textContent=score;
+    fb.className='fb-box fb-ok show';
+    fb.innerHTML='✅ <b>Benar!</b> +10 poin — MasyaAllah! 🌟';
+  } else {
+    btn.classList.add('wrong');
+    wrong++;
+    const correctText=questions[idx].opts[questions[idx].ans];
+    allBtns.forEach(b=>{if(b.textContent.trim()===correctText)b.classList.add('reveal');});
+    fb.className='fb-box fb-err show';
+    fb.innerHTML='❌ <b>Kurang tepat.</b> Perhatikan jawaban yang benar ya! 💪';
+  }
+  allBtns.forEach(b=>b.disabled=true);
+  document.getElementById('btnNext').className='btn-next show';
+}
+
+function nextQ(){idx++;renderQ();}
+
+function showResult(){
+  const pct=correct/TOTAL;
+  let icon,title,sub,bIcon,bName,bDesc;
+  if(pct>=.85){
+    icon='🏆';title='Luar Biasa, Kenzo!';
+    sub='Hafalan suratmu sangat kuat! MasyaAllah, terus pertahankan ya!';
+    bIcon='🥇';bName="Bintang Al-Qur'an";bDesc='Skor hampir sempurna!';
+  } else if(pct>=.6){
+    icon='🌟';title='Keren Banget!';
+    sub='Hasil yang bagus! Terus semangat belajar ya, Kenzo!';
+    bIcon='📖';bName='Hafidz Muda';bDesc='Lebih dari setengah benar!';
+  } else {
+    icon='💪';title='Semangat Terus!';
+    sub='Latihan lagi yuk, in shaa Allah makin hebat!';
+    bIcon='🌱';bName='Calon Hafidz';bDesc='Terus belajar, pasti bisa!';
+  }
+  document.getElementById('resIcon').textContent=icon;
+  document.getElementById('resTitle').textContent=title;
+  document.getElementById('resSub').textContent=sub;
+  document.getElementById('badgeIcon').textContent=bIcon;
+  document.getElementById('badgeName').textContent=bName;
+  document.getElementById('badgeDesc').textContent=bDesc;
+  document.getElementById('rCorrect').textContent=correct;
+  document.getElementById('rWrong').textContent=wrong;
+  document.getElementById('rScore').textContent=score;
+  showScreen('result');
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+  if(id==='hafalan') initHafalan();
+}
+
+function restart(){showScreen('intro');}
+
+renderTilawati();
+</script>
+</body>
+</html>
